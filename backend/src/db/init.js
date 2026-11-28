@@ -6,6 +6,9 @@
  *  4. creates the first ADMIN account from ADMIN_EMAIL / ADMIN_PASSWORD in .env
  *
  * Usage: npm run db:init   (reads .env for MySQL credentials)
+ *
+ * For cloud databases (TiDB Cloud, Aiven, ...) set DB_SSL=true so the
+ * connection uses TLS.
  */
 require("dotenv").config();
 const fs = require("fs");
@@ -42,12 +45,14 @@ async function columnExists(conn, db, table, column) {
 
 async function run() {
   const dbName = process.env.DB_NAME || "smart_waste_hub";
+  const useSsl = String(process.env.DB_SSL).toLowerCase() === "true";
   const connection = await mysql.createConnection({
     host: process.env.DB_HOST || "localhost",
     port: Number(process.env.DB_PORT) || 3306,
     user: process.env.DB_USER || "root",
     password: process.env.DB_PASSWORD || "",
     multipleStatements: true,
+    ...(useSsl ? { ssl: { minVersion: "TLSv1.2" } } : {}),
   });
 
   console.log("Connected to MySQL server. Running schema.sql ...");
@@ -127,6 +132,7 @@ async function run() {
 run().catch((err) => {
   console.error("\nDB init failed:", err.message);
   if (err.code === "ECONNREFUSED") console.error("-> MySQL is not running. Start MySQL (XAMPP / MySQL service) and try again.");
-  if (err.code === "ER_ACCESS_DENIED_ERROR") console.error("-> Wrong DB_USER / DB_PASSWORD. Fix them in smart-waste-hub-backend/.env and try again.");
+  if (err.code === "ER_ACCESS_DENIED_ERROR") console.error("-> Wrong DB_USER / DB_PASSWORD. Fix them in backend/.env and try again.");
+  if (/SSL|TLS|secure connection/i.test(err.message)) console.error("-> Cloud databases need TLS. Set DB_SSL=true in the environment.");
   process.exit(1);
 });
