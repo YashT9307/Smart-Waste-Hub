@@ -1,0 +1,368 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: "Poppins", "Noto Sans Devanagari", system-ui, sans-serif;
+  background-color: #f6f9f6;
+  color: #14261a;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #bfe3c7;
+  border-radius: 8px;
+}
+
+.card {
+  @apply bg-white rounded-2xl shadow-card p-4;
+}
+
+.btn-primary {
+  @apply bg-brand-500 hover:bg-brand-600 text-white font-medium rounded-full px-5 py-2.5 transition-colors inline-flex items-center justify-center gap-2;
+}
+
+.btn-outline {
+  @apply border border-brand-500 text-brand-600 hover:bg-brand-50 font-medium rounded-full px-5 py-2.5 transition-colors inline-flex items-center justify-center gap-2;
+}
+
+.input-field {
+  @apply w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white;
+}
+
+/* icon-prefixed fields: keep room for the icon (beats .input-field px-3) */
+.input-field.pl-9 { padding-left: 2.25rem; }
+
+.sidebar-link {
+  @apply flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-brand-50 hover:text-brand-700 transition-colors;
+}
+
+.sidebar-link.active {
+  @apply bg-brand-500 text-white hover:bg-brand-500 hover:text-white;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise-in { animation: riseIn 0.45s ease both; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Landing page: a light "sky" backdrop for the transparent hero / banner pictures.
+   Plain CSS (not Tailwind colours), so it stays light in dark mode and the pictures never turn black. */
+.landing-sky {
+  background:
+    radial-gradient(900px 420px at 85% 10%, rgba(125, 211, 252, 0.35), transparent 60%),
+    radial-gradient(700px 360px at 5% 100%, rgba(134, 239, 172, 0.30), transparent 60%),
+    linear-gradient(180deg, #f1faf4 0%, #e6f6ec 100%);
+}
+/* Login page: environmental backdrop (deep green forest tones + the hero landscape) instead of plain white */
+.login-env {
+  position: relative;
+  background:
+    radial-gradient(900px 500px at 15% 0%, rgba(74, 189, 108, 0.35), transparent 60%),
+    linear-gradient(160deg, #0f3f22 0%, #14532d 50%, #1f8a3f 100%);
+  isolation: isolate;
+}
+.login-env::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("./assets/hero-bg.png") center bottom / cover no-repeat;
+  opacity: 0.5;
+}
+.login-panel {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #d4efff 0%, #e8f7ee 50%, #c6ebd6 100%);
+}
+.login-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("./assets/hero-bg.png") center bottom / cover no-repeat;
+}
+/* Landing hero: one wide scene (sky + city + bin + leaves) behind the text, like the design mock-up.
+   To swap the picture, replace src/assets/hero-bg.png (best: a wide ~1672x628 image without text). */
+.landing-hero {
+  background: linear-gradient(180deg, #f4fbff 0%, #e3f4ec 100%);
+}
+.landing-hero-bgwrap { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+/* the picture spans the full hero width (big bin in the middle-right, city behind it) and fades out on the left */
+.landing-hero-bg {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  top: calc(100px - 14vw);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 18%, #000 52%);
+  mask-image: linear-gradient(90deg, transparent 0%, transparent 18%, #000 52%);
+}
+.landing-hero-inner {
+  min-height: clamp(520px, calc(46vw + 100px), 880px);
+  padding-top: 2.5rem;
+  padding-bottom: 7rem;
+}
+@media (max-width: 1023px) {
+  .landing-hero-bg { left: auto; right: 0; top: 0; width: auto; height: 100%; opacity: 0.45; -webkit-mask-image: none; mask-image: none; }
+  .landing-hero-inner { min-height: 520px; padding-bottom: 9rem; align-items: flex-start; padding-top: 3rem; }
+}
+.landing-hero-img { filter: drop-shadow(0 18px 28px rgba(20, 83, 45, 0.18)); }
+
+/* =====================================================================================
+   ADMIN PANEL polish — applies to every admin page through the .admin-shell wrapper
+   (AdminLayout.jsx), so Complaints / Citizens / Feedback / Bins / Notifications get the
+   same modern look without touching each page.
+===================================================================================== */
+.admin-shell {
+  background:
+    radial-gradient(900px 380px at 100% -10%, rgba(46, 163, 78, 0.10), transparent 60%),
+    radial-gradient(700px 320px at -10% 110%, rgba(46, 163, 78, 0.08), transparent 60%),
+    #f4f8f5;
+}
+.admin-header { position: sticky; box-shadow: 0 6px 20px -14px rgba(20, 83, 45, 0.45); }
+.admin-header::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px;
+  background: linear-gradient(90deg, #14532d, #2ea34e 45%, #4abd6c 70%, #7ad895);
+}
+.admin-shell main .card {
+  border: 1px solid rgba(20, 83, 45, 0.07);
+  box-shadow: 0 1px 2px rgba(20, 83, 45, 0.04), 0 8px 24px -12px rgba(20, 83, 45, 0.18);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.admin-shell main .card:hover {
+  box-shadow: 0 2px 4px rgba(20, 83, 45, 0.06), 0 14px 30px -12px rgba(20, 83, 45, 0.26);
+}
+.admin-shell main table thead tr {
+  background: rgba(46, 163, 78, 0.07);
+}
+.admin-shell main table thead th {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 10px;
+  font-weight: 600;
+  color: #1c6e35;
+  padding: 10px 12px;
+  white-space: nowrap;
+}
+.admin-shell main table thead th:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+.admin-shell main table thead th:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+.admin-shell main table tbody td { padding-left: 12px; padding-right: 12px; }
+.admin-shell main table tbody tr { transition: background-color 0.15s ease; }
+.admin-shell main table tbody tr:hover { background: rgba(46, 163, 78, 0.06); }
+.admin-shell main .input-field,
+.admin-shell main select {
+  border-radius: 12px;
+}
+.admin-shell main .btn-primary { box-shadow: 0 6px 14px -6px rgba(46, 163, 78, 0.7); }
+
+/* =====================================================================================
+   DARK MODE — switched by the "dark" class on <html> (Settings -> Dark Mode).
+   One block of rules re-colours every page (user app + admin panel).
+===================================================================================== */
+html.dark body { background-color: #0b1410; color: #e3eee7; }
+html.dark ::-webkit-scrollbar-thumb { background: #2a4636; }
+html.dark ::placeholder { color: #6f8a7a; }
+
+/* surfaces */
+html.dark .bg-white,
+html.dark .card,
+html.dark .input-field { background-color: #121f18; }
+html.dark .bg-white\/80,
+html.dark .bg-white\/90,
+html.dark .bg-white\/95 { background-color: rgba(18, 31, 24, 0.92); }
+html.dark .bg-\[\#f6f9f6\],
+html.dark .admin-shell { background: #0b1410; }
+html.dark .admin-shell { background: radial-gradient(900px 380px at 100% -10%, rgba(46,163,78,.10), transparent 60%), #0b1410; }
+html.dark .bg-gray-50,
+html.dark .hover\:bg-gray-50:hover { background-color: #182a20; }
+html.dark .bg-gray-100 { background-color: #1f3629; }
+html.dark .bg-gray-200,
+html.dark .hover\:bg-gray-200:hover { background-color: #2a4636; }
+html.dark .bg-gray-300 { background-color: #3a5a47; }
+html.dark .bg-brand-50,
+html.dark .hover\:bg-brand-50:hover,
+html.dark .bg-brand-50\/40,
+html.dark .bg-brand-50\/60,
+html.dark .hover\:bg-brand-50\/40:hover,
+html.dark .hover\:bg-brand-50\/50:hover { background-color: #153324; }
+html.dark .bg-brand-100 { background-color: #1b4230; }
+html.dark .bg-green-50,
+html.dark .hover\:bg-green-50:hover { background-color: #12301f; }
+html.dark .bg-green-100 { background-color: #17402a; }
+html.dark .bg-green-200 { background-color: #1f5237; }
+html.dark .bg-red-50,
+html.dark .hover\:bg-red-50:hover { background-color: #3a1a1a; }
+html.dark .bg-yellow-50,
+html.dark .bg-amber-50 { background-color: #3a3213; }
+html.dark .bg-blue-50,
+html.dark .hover\:bg-blue-50:hover { background-color: #15263d; }
+html.dark .bg-blue-100 { background-color: #1c3558; }
+html.dark .bg-orange-100 { background-color: #3d2a14; }
+html.dark .bg-purple-50 { background-color: #281c3d; }
+html.dark .hover\:bg-white:hover { background-color: #182a20; }
+
+/* gradient stops that start/end on pale colours */
+html.dark .from-white,
+html.dark .from-brand-50,
+html.dark .from-green-50,
+html.dark .from-green-100,
+html.dark .from-blue-50,
+html.dark .from-yellow-100,
+html.dark .from-orange-50\/50 {
+  --tw-gradient-from: #153324 var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(21 51 36 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+html.dark .to-white,
+html.dark .to-green-100,
+html.dark .via-green-50,
+html.dark .via-white\/40 { --tw-gradient-to: #0f2619 var(--tw-gradient-to-position); }
+
+/* text */
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-gray-700 { color: #e6f0e9; }
+html.dark .text-gray-600 { color: #c3d5c9; }
+html.dark .text-gray-500 { color: #9db3a5; }
+html.dark .text-gray-400 { color: #86a090; }
+html.dark .text-gray-300 { color: #5f7a6a; }
+html.dark .text-brand-900,
+html.dark .text-brand-800 { color: #cdeed6; }
+html.dark .text-brand-700,
+html.dark .hover\:text-brand-700:hover { color: #86e0a0; }
+html.dark .text-brand-600 { color: #4abd6c; }
+html.dark .hover\:text-gray-900:hover,
+html.dark .hover\:text-gray-600:hover,
+html.dark .hover\:text-gray-500:hover { color: #e6f0e9; }
+html.dark .text-red-600,
+html.dark .text-red-500,
+html.dark .text-red-400 { color: #ff8f8f; }
+html.dark .text-yellow-600,
+html.dark .text-yellow-700 { color: #f2cf63; }
+html.dark .text-blue-700,
+html.dark .text-blue-600,
+html.dark .text-blue-500 { color: #8bb8ff; }
+html.dark .text-purple-600 { color: #c4a5ff; }
+html.dark .text-orange-500 { color: #ffb066; }
+html.dark .text-green-600 { color: #4abd6c; }
+
+/* borders / dividers / rings */
+html.dark .border-gray-50,
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-gray-300,
+html.dark .md\:border-gray-200,
+html.dark .sm\:border-gray-100,
+html.dark .hover\:border-gray-300:hover { border-color: #233b2d; }
+html.dark .border-brand-100,
+html.dark .border-brand-200,
+html.dark .border-green-100,
+html.dark .border-green-200 { border-color: #24503a; }
+html.dark .border-yellow-100 { border-color: #4a4116; }
+html.dark .border-white,
+html.dark .ring-white,
+html.dark .ring-green-50 { border-color: #121f18; --tw-ring-color: #121f18; }
+html.dark .divide-gray-50 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-green-100 > :not([hidden]) ~ :not([hidden]) { border-color: #233b2d; }
+
+/* component classes */
+html.dark .card { box-shadow: 0 1px 0 rgba(255,255,255,0.03), 0 10px 24px -14px rgba(0,0,0,0.7); }
+html.dark .admin-shell main .card { border-color: #1d3427; box-shadow: 0 10px 28px -16px rgba(0,0,0,0.8); }
+html.dark .btn-outline { color: #6fe090; border-color: #2ea34e; }
+html.dark .btn-outline:hover { background-color: #153324; }
+html.dark .sidebar-link { color: #b9cdc0; }
+html.dark .sidebar-link:hover { background-color: #153324; color: #86e0a0; }
+html.dark .sidebar-link.active { background-color: #2ea34e; color: #fff; }
+html.dark .admin-shell main table thead tr { background: rgba(46, 163, 78, 0.14); }
+html.dark .admin-shell main table thead th { color: #86e0a0; }
+html.dark .admin-shell main table tbody tr:hover { background: rgba(46, 163, 78, 0.10); }
+html.dark select,
+html.dark input,
+html.dark textarea { color-scheme: dark; }
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.dark select,
+html.dark textarea { color: #e6f0e9; }
+
+/* maps: keep the OpenStreetMap tiles readable but not blinding */
+html.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9); }
+html.dark .leaflet-container { background: #0f1a14; }
+html.dark .leaflet-popup-content-wrapper,
+html.dark .leaflet-popup-tip { background: #121f18; color: #e6f0e9; }
+
+/* Dark-mode toggle switch used in Settings */
+.switch {
+  position: relative; width: 48px; height: 28px; border-radius: 9999px;
+  background: #cbd5cf; transition: background-color 0.2s ease; flex-shrink: 0;
+}
+.switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 9999px;
+  background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.3); transition: transform 0.2s ease;
+}
+.switch[aria-checked="true"] { background: #2ea34e; }
+.switch[aria-checked="true"]::after { transform: translateX(20px); }
+html.dark .switch { background: #3a5a47; }
+html.dark .switch[aria-checked="true"] { background: #2ea34e; }
+
+/* ---- dark mode: extra shades used by the admin panel (pills, header, charts) ---- */
+html.dark .bg-white\/85 { background-color: rgba(18, 31, 24, 0.92); }
+html.dark .stroke-gray-100 { stroke: #1f3629; }
+html.dark .bg-indigo-50 { background-color: #1d2347; }
+html.dark .text-indigo-700 { color: #a5b4ff; }
+html.dark .bg-orange-50 { background-color: #3d2a14; }
+html.dark .text-orange-700 { color: #ffb066; }
+html.dark .bg-red-100 { background-color: #4a1d1d; }
+html.dark .text-red-700 { color: #ff9a9a; }
+html.dark .bg-brand-100.text-brand-700 { color: #86e0a0; }
+
+/* white buttons that sit on the green admin hero / sidebar stay white in dark mode */
+html.dark .keep-light { background-color: #ffffff !important; color: #14532d !important; }
+
+/* =====================================================================================
+   DARK MODE — pictures stay fully visible (never black)
+   Many of the illustrations are transparent PNGs or fade out with a CSS mask. On a dark page
+   that showed black patches, so in dark mode every picture sits on a light backing and the
+   fade-masks are switched off. Map tiles, markers and uploaded photos are left untouched.
+===================================================================================== */
+html.dark img { background-color: #f4faf6; }
+html.dark img[class*="mask-image"] { -webkit-mask-image: none; mask-image: none; border-radius: 0.75rem; }
+html.dark .leaflet-container img,
+html.dark .leaflet-pane img { background-color: transparent; }
+html.dark img[src^="blob:"] { background-color: transparent; }
+
+/* landing hero sits on the always-light "sky" backdrop, so keep its text dark there */
+html.dark .landing-sky .text-brand-900 { color: #0f3f22; }
+html.dark .landing-sky .text-gray-600 { color: #4b5563; }
+html.dark .landing-sky .text-brand-700 { color: #1c6e35; }
+html.dark .landing-sky .bg-white\/80 { background-color: rgba(255, 255, 255, 0.85); }
+html.dark .landing-sky .btn-outline { color: #1f8a3f; border-color: #2ea34e; }
+html.dark .landing-sky .btn-outline:hover { background-color: #eefbf1; }
+html.dark img.mix-blend-multiply { mix-blend-mode: normal; border-radius: 0.75rem; }
+
+/* hero stays on a light backdrop in dark mode too, so keep its text dark */
+html.dark .landing-hero .text-brand-900 { color: #0f3f22; }
+html.dark .landing-hero .text-gray-700 { color: #374151; }
+html.dark .landing-hero .btn-outline { color: #1f8a3f; border-color: #2ea34e; }
