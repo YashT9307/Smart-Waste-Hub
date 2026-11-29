@@ -12,6 +12,11 @@ const router = express.Router();
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const isProd = process.env.NODE_ENV === "production";
 
+// When true, the OTP is returned to the browser (shown in a pop-up) whenever the e-mail
+// service is not configured or the e-mail could not be delivered. Meant for demos / free hosting
+// where SMTP is blocked. Turn it off (SHOW_OTP_POPUP=false) once real e-mail works.
+const showOtpPopup = () => /^(1|true|yes|on)$/i.test(String(process.env.SHOW_OTP_POPUP || ""));
+
 function signToken(user) {
   return jwt.sign({ id: user.id, email: user.email, boot: BOOT_ID }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || "7d",
@@ -119,7 +124,9 @@ router.post(
 
 // ---------------------------------------------------------------
 // POST /api/auth/email/send-otp  { email, purpose: "login" | "signup", name? }
-// Generates a 6-digit OTP and sends it to that e-mail address for real (SMTP / Gmail).
+// Generates a 6-digit OTP and sends it to that e-mail address (SMTP / Gmail).
+// If the e-mail service is not configured (or delivery fails) and SHOW_OTP_POPUP=true,
+// the OTP is returned in the response as `devOtp` so the app can show it in a pop-up.
 // ---------------------------------------------------------------
 router.post(
   "/email/send-otp",
@@ -132,7 +139,8 @@ router.post(
     const address = String(req.body.address || "").trim();
     if (!EMAIL_RE.test(email)) return res.status(400).json({ error: "Please enter a valid email address." });
 
-    if (!emailConfigured()) {
+    const popup = showOtpPopup();
+    if (!emailConfigured() && !popup) {
       return res.status(503).json({
         error: "E-mail service is not set up on the server yet. Add SMTP_USER and SMTP_PASS in the backend .env and restart.",
       });
@@ -165,16 +173,29 @@ router.post(
       [email, purpose, purpose === "signup" ? name : null, purpose === "signup" ? phone : null, purpose === "signup" ? address : null, codeHash, expiresAt]
     );
 
-    const sent = await sendEmail(
-      email,
-      `${code} is your Smart Waste Hub verification code`,
-      `Your one-time verification code is ${code}\n\nIt is valid for 5 minutes. Do not share it with anyone.\nIf you did not ask for this code, you can ignore this e-mail.`
-    );
-    if (!sent.ok) {
-      await pool.query("UPDATE email_otps SET consumed = 1 WHERE id = ?", [ins.insertId]);
-      return res.status(502).json({ error: "Could not send the e-mail right now. Check the address and the server's e-mail settings, then try again." });
+    let delivered = false;
+    if (emailConfigured()) {
+      const sent = await sendEmail(
+        email,
+        `${code} is your Smart Waste Hub verification code`,
+        `Your one-time verification code is ${code}\n\nIt is valid for 5 minutes. Do not share it with anyone.\nIf you did not ask for this code, you can ignore this e-mail.`
+      );
+      delivered = sent.ok;
+      if (!sent.ok && !popup) {
+        await pool.query("UPDATE email_otps SET consumed = 1 WHERE id = ?", [ins.insertId]);
+        return res.status(502).json({ error: "Could not send the e-mail right now. Check the address and the server's e-mail settings, then try again." });
+      }
     }
-    res.json({ message: "OTP sent to your email." });
+
+    if (!delivered) {
+      // Pop-up mode: no e-mail was sent, so hand the OTP to the app to show on screen.
+      return res.json({
+        message: "E-mail delivery is off. Use the verification code shown on screen.",
+        emailSent: false,
+        devOtp: code,
+      });
+    }
+    res.json({ message: "OTP sent to your email.", emailSent: true });
   })
 );
 

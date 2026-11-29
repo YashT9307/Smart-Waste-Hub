@@ -47,6 +47,10 @@ export default function Login() {
   const [otpInfo, setOtpInfo] = useState("");
   const [cooldown, setCooldown] = useState(0);
 
+  // Demo mode: when the server cannot send e-mail, it returns the OTP and we show it in a pop-up.
+  const [devOtp, setDevOtp] = useState("");
+  const [showDevOtp, setShowDevOtp] = useState(false);
+
   useEffect(() => {
     if (cooldown <= 0) return undefined;
     const id = setTimeout(() => setCooldown((c) => c - 1), 1000);
@@ -77,12 +81,15 @@ export default function Login() {
 
   // ---------------- Citizen: send OTP ----------------
   const requestOtp = async (email, purpose, extra) => {
-    await sendEmailOtp(email, purpose, extra);
+    const data = await sendEmailOtp(email, purpose, extra);
+    const code = data && data.devOtp ? String(data.devOtp) : "";
+    setDevOtp(code);
+    setShowDevOtp(Boolean(code));
     setOtpPurpose(purpose);
     setOtpEmail(email);
     setOtp(emptyOtp());
     setOtpError("");
-    setOtpInfo(`We have sent a 6-digit code to ${email}`);
+    setOtpInfo(code ? `E-mail delivery is off, so use the verification code shown on screen for ${email}` : `We have sent a 6-digit code to ${email}`);
     setCooldown(30);
     setView("otp");
     setTimeout(() => document.getElementById("otp-0")?.focus(), 80);
@@ -171,6 +178,14 @@ export default function Login() {
     }
   };
 
+  const fillDevOtp = () => {
+    const next = emptyOtp();
+    devOtp.slice(0, 6).split("").forEach((d, i) => (next[i] = d));
+    setOtp(next);
+    setOtpError("");
+    setShowDevOtp(false);
+  };
+
   const inputCls = "w-full border border-gray-200 rounded-lg pl-10 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white";
   const BackBtn = ({ to }) => (
     <button type="button" onClick={() => setView(to)} className="flex items-center gap-1 text-xs text-gray-400 hover:text-brand-600 mb-4 transition-colors">
@@ -180,6 +195,26 @@ export default function Login() {
 
   return (
     <div className="login-env min-h-screen flex items-center justify-center p-4 md:p-8">
+      {/* Demo-mode OTP pop-up (only when the server could not send an e-mail) */}
+      {view === "otp" && devOtp && showDevOtp && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-xs bg-white rounded-2xl shadow-2xl px-6 py-6 text-center">
+            <p className="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 mb-4">
+              Demo mode: e-mail delivery is off
+            </p>
+            <p className="text-sm text-gray-500">Your verification code is</p>
+            <p className="text-4xl font-extrabold tracking-[0.3em] text-brand-900 my-3 select-all">{devOtp}</p>
+            <p className="text-[11px] text-gray-400 mb-4">Valid for 5 minutes. Do not share it.</p>
+            <button type="button" onClick={fillDevOtp} className="btn-primary w-full mb-2">
+              Fill code automatically
+            </button>
+            <button type="button" onClick={() => setShowDevOtp(false)} className="text-xs text-gray-400 hover:text-brand-600">
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="relative z-10 w-full max-w-6xl grid md:grid-cols-2 rounded-3xl overflow-hidden shadow-2xl shadow-black/30 bg-brand-50">
         {/* Left panel */}
         <div className="hidden md:flex flex-col relative px-10 pt-10 overflow-hidden">
@@ -365,6 +400,12 @@ export default function Login() {
                   Verify <span className="text-brand-600">OTP</span>
                 </h2>
                 <p className="text-sm text-gray-400 mb-4">{otpInfo}</p>
+
+                {devOtp && !showDevOtp && (
+                  <button type="button" onClick={() => setShowDevOtp(true)} className="text-xs font-medium text-brand-600 hover:underline mb-3">
+                    Show verification code
+                  </button>
+                )}
 
                 <form onSubmit={handleVerifyOtp} className="space-y-4">
                   <div className="flex justify-between gap-2">
